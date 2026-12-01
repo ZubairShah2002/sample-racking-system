@@ -59,6 +59,33 @@ export function SampleDetailPage() {
   const disposed = data.status === 'Disposed'
   const pendingDisposal = data.disposal?.approvalStatus === 'Pending'
 
+  const downloadAttachment = async (att: { id: string; fileName: string }) => {
+    try {
+      const res = await apiClient.get(`/samples/${id}/attachments/${att.id}/download`, { responseType: 'blob' })
+      const url = URL.createObjectURL(res.data as Blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = att.fileName
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      toast({ type: 'error', title: 'Download failed', message: apiErrorMessage(e) })
+    }
+  }
+
+  const deleteAttachment = async (att: { id: string; fileName: string }) => {
+    if (!window.confirm(`Delete "${att.fileName}"? This cannot be undone.`)) return
+    try {
+      await apiClient.delete(`/samples/${id}/attachments/${att.id}`)
+      toast({ type: 'success', title: 'Attachment deleted' })
+      qc.invalidateQueries({ queryKey: ['st'] })
+    } catch (e) {
+      toast({ type: 'error', title: 'Delete failed', message: apiErrorMessage(e) })
+    }
+  }
+
   return (
     <div className={styles.page}>
       <PageHeader
@@ -192,9 +219,25 @@ export function SampleDetailPage() {
                 {data.attachments.map((a) => (
                   <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--text-sm)' }}>
                     <Badge variant="neutral">{humanize(a.category)}</Badge>
-                    <a href={`/api/v1/samples/${id}/attachments/${a.id}/download`} target="_blank" rel="noreferrer" className={styles.linkButton} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <button
+                      type="button"
+                      onClick={() => downloadAttachment(a)}
+                      className={styles.linkButton}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    >
                       <Download size={13} /> {a.fileName}
-                    </a>
+                    </button>
+                    {canWrite && (
+                      <button
+                        type="button"
+                        onClick={() => deleteAttachment(a)}
+                        title="Delete attachment"
+                        aria-label={`Delete ${a.fileName}`}
+                        style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--color-error)' }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 using SampleRack.Application.Abstractions.Messaging;
+using SampleRack.Application.Interfaces;
 using SampleRack.Domain.SampleTracking.Repositories;
 using SampleRack.SharedKernel.Results;
 using FluentValidation;
@@ -19,10 +20,12 @@ public sealed class RemoveSampleAttachmentCommandValidator : AbstractValidator<R
 internal sealed class RemoveSampleAttachmentCommandHandler : ICommandHandler<RemoveSampleAttachmentCommand>
 {
     private readonly ISampleRepository _samples;
+    private readonly IFileStorageService _fileStorage;
 
-    public RemoveSampleAttachmentCommandHandler(ISampleRepository samples)
+    public RemoveSampleAttachmentCommandHandler(ISampleRepository samples, IFileStorageService fileStorage)
     {
         _samples = samples;
+        _fileStorage = fileStorage;
     }
 
     public async Task<Result> Handle(RemoveSampleAttachmentCommand request, CancellationToken cancellationToken)
@@ -31,8 +34,15 @@ internal sealed class RemoveSampleAttachmentCommandHandler : ICommandHandler<Rem
         if (sample is null)
             return Result.Failure(SampleTrackingErrors.SampleNotFound);
 
+        var fileRef = sample.Attachments.FirstOrDefault(a => a.Id == request.AttachmentId)?.FileRef;
+
         sample.RemoveAttachment(request.AttachmentId);
         await _samples.UpdateAsync(sample, cancellationToken);
+
+        // Also remove the stored bytes so deleted files don't linger in storage.
+        if (!string.IsNullOrEmpty(fileRef))
+            await _fileStorage.DeleteAsync(AttachmentStorage.Bucket, fileRef, cancellationToken);
+
         return Result.Success();
     }
 }
