@@ -40,6 +40,11 @@ public sealed class AuditTrailInterceptor : SaveChangesInterceptor
             if (entry.Entity is AuditLogEntry)
                 continue;
 
+            // Never serialize file bytes into the audit trail (the SampleAttachment
+            // metadata is audited; the raw blob is internal storage).
+            if (entry.Entity is FileStorage.AttachmentBlob)
+                continue;
+
             if (entry.State is EntityState.Detached or EntityState.Unchanged)
                 continue;
 

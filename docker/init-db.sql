@@ -243,6 +243,19 @@ CREATE TABLE IF NOT EXISTS sample_tracking.sample_attachments (
 CREATE INDEX IF NOT EXISTS ix_sample_attachments_sample
     ON sample_tracking.sample_attachments (sample_id);
 
+-- Durable attachment byte storage (so files survive container restarts/redeploys
+-- instead of living on the ephemeral local disk). Keyed by the (bucket, key) the
+-- file-storage layer uses.
+CREATE TABLE IF NOT EXISTS sample_tracking.attachment_blobs (
+    bucket        VARCHAR(100) NOT NULL,
+    storage_key   VARCHAR(500) NOT NULL,
+    content       BYTEA NOT NULL,
+    content_type  VARCHAR(150),
+    size_bytes    BIGINT NOT NULL DEFAULT 0,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (bucket, storage_key)
+);
+
 -- Disposal records (one per sample)
 CREATE TABLE IF NOT EXISTS sample_tracking.disposal_records (
     id              UUID PRIMARY KEY,

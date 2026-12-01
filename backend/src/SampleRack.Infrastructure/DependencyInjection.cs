@@ -54,7 +54,7 @@ public static class DependencyInjection
         services.AddScoped<ITenantContext, TenantContext>();
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IFileStorageService, FileStorage.LocalFileStorageService>();
+        services.AddScoped<IFileStorageService, FileStorage.DatabaseFileStorageService>();
     }
 
     private static void AddRepositories(IServiceCollection services)

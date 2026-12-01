@@ -1,6 +1,7 @@
 using SampleRack.Application.Interfaces;
 using SampleRack.Domain.Identity.Entities;
 using SampleRack.Domain.SampleTracking.Entities;
+using SampleRack.Infrastructure.FileStorage;
 using SampleRack.SharedKernel.Abstractions;
 using SampleRack.SharedKernel.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,9 @@ public class SampleRackDbContext : DbContext, IUnitOfWork
     public DbSet<Notification> SampleNotifications => Set<Notification>();
     public DbSet<SampleTrackingSettings> SampleTrackingSettings => Set<SampleTrackingSettings>();
     public DbSet<MasterDataItem> MasterDataItems => Set<MasterDataItem>();
+
+    // Durable attachment byte storage (keeps files out of the ephemeral disk).
+    public DbSet<AttachmentBlob> AttachmentBlobs => Set<AttachmentBlob>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
