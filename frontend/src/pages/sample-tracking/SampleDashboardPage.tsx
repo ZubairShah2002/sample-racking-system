@@ -54,9 +54,15 @@ export function SampleDashboardPage() {
   const occupancyColors = { Occupied: '#486581', Available: '#9fb3c8' }
   const passFailColors = { Pass: '#2d6a4f', Fail: '#991b1b' }
 
+  // Always offer recent years so the picker works even before the API's
+  // availableYears list has loaded; merge in any extra years the API reports.
+  const currentYear = new Date().getFullYear()
+  const years = Array.from(
+    new Set([currentYear, currentYear - 1, currentYear - 2, ...(data?.availableYears ?? [])]),
+  ).sort((a, b) => b - a)
   const yearOptions = [
     { value: '', label: 'All time' },
-    ...(data?.availableYears ?? []).map((y) => ({ value: String(y), label: String(y) })),
+    ...years.map((y) => ({ value: String(y), label: String(y) })),
   ]
   const monthOptions = [
     { value: '', label: 'All months' },
