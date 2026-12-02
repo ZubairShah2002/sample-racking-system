@@ -166,9 +166,8 @@ export default function LoginPage() {
         {/* login card */}
         <div className={styles.card} ref={cardRef}>
           <div className={cn(styles.brand, styles.cardReveal)} style={{ animationDelay: '1.95s' }}>
-            <span className={styles.logoMark} aria-hidden>
-              <span />
-              <span />
+            <span className={styles.logoPhoto}>
+              <img src="/images/qc-logo.jpg" alt="QC Portal logo" width={41} height={92} />
             </span>
             <span className={styles.brandDivider} aria-hidden />
             <span className={styles.brandText}>
