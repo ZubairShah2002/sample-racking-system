@@ -27,7 +27,8 @@ public sealed record DashboardKpisDto(
     int OverdueSamples,
     int ApproachingLimit,
     int WaitingForSupplier,
-    int ToBeDisposed);
+    int ToBeDisposed,
+    int ReleasedToProduction);
 
 /// <summary>Complete dashboard payload: KPIs, charts and the overdue alert list.</summary>
 public sealed record DashboardDto(

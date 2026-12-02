@@ -8,7 +8,7 @@ export const SAMPLE_STATUSES = [
   'TestedFail',
   'OnHold',
   'WaitingForSupplier',
-  'InProduction',
+  'ReleasedToProduction',
   'ReferenceSample',
   'ToBeDisposed',
   'Disposed',
@@ -45,7 +45,7 @@ export function sampleStatusVariant(status: string): BadgeVariant {
       return 'warning'
     case 'TestingInProgress':
     case 'ReferenceSample':
-    case 'InProduction':
+    case 'ReleasedToProduction':
       return 'info'
     default:
       return 'neutral'

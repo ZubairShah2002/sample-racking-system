@@ -104,7 +104,7 @@ public sealed class Sample : AggregateRoot<Guid>, IAuditableEntity
     /// A sample released to production has left the rack, so it no longer occupies it.</summary>
     public bool IsStored => RackLocationId.HasValue
         && Status != SampleStatus.Disposed.ToString()
-        && Status != SampleStatus.InProduction.ToString();
+        && Status != SampleStatus.ReleasedToProduction.ToString();
 
     public bool IsDisposed => Status == SampleStatus.Disposed.ToString();
 

@@ -14,7 +14,7 @@ public enum SampleStatus
     TestedFail,
     OnHold,
     WaitingForSupplier,
-    InProduction,
+    ReleasedToProduction,
     ReferenceSample,
     ToBeDisposed,
     Disposed

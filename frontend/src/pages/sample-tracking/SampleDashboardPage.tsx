@@ -56,6 +56,7 @@ export function SampleDashboardPage() {
       <div className={styles.kpiGrid}>
         <StatTile label="Total Samples" value={k?.totalRegisteredSamples ?? '—'} onClick={() => navigate('/sample-tracking/inventory')} />
         <StatTile label="Currently Stored" value={k?.currentlyStoredSamples ?? '—'} />
+        <StatTile label="Released to Production" value={k?.releasedToProduction ?? '—'} accent={k && k.releasedToProduction > 0 ? 'info' : undefined} onClick={() => navigate('/sample-tracking/inventory')} />
         <StatTile label="Available Locations" value={k?.availableRackLocations ?? '—'} onClick={() => navigate('/sample-tracking/rack')} />
         <StatTile label="Occupied Locations" value={k?.occupiedRackLocations ?? '—'} onClick={() => navigate('/sample-tracking/rack')} />
         <StatTile label="Overdue (90+ days)" value={k?.overdueSamples ?? '—'} accent={k && k.overdueSamples > 0 ? 'error' : undefined} onClick={() => navigate('/sample-tracking/aging?category=Overdue')} />

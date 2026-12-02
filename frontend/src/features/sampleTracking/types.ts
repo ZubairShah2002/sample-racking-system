@@ -229,6 +229,7 @@ export interface DashboardKpis {
   approachingLimit: number
   waitingForSupplier: number
   toBeDisposed: number
+  releasedToProduction: number
 }
 
 export interface Dashboard {

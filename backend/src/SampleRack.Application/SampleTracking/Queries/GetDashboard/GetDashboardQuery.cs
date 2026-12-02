@@ -42,11 +42,11 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
         var codeById = locations.ToDictionary(l => l.Id, l => l.Code);
 
         var disposedStatus = SampleStatus.Disposed.ToString();
-        var inProductionStatus = SampleStatus.InProduction.ToString();
+        var releasedStatus = SampleStatus.ReleasedToProduction.ToString();
         var active = all.Where(s => s.Status != disposedStatus).ToList();
         // "Stored" = physically in the rack. Samples released to production have
         // left the rack, so they don't count toward occupancy (like disposed).
-        var stored = active.Where(s => s.RackLocationId.HasValue && s.Status != inProductionStatus).ToList();
+        var stored = active.Where(s => s.RackLocationId.HasValue && s.Status != releasedStatus).ToList();
 
         int StatusCount(SampleStatus st) => active.Count(s => s.Status == st.ToString());
 
@@ -72,7 +72,8 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
             OverdueSamples: AgingCount(AgingCategory.Overdue),
             ApproachingLimit: AgingCount(AgingCategory.ApproachingLimit),
             WaitingForSupplier: StatusCount(SampleStatus.WaitingForSupplier),
-            ToBeDisposed: StatusCount(SampleStatus.ToBeDisposed));
+            ToBeDisposed: StatusCount(SampleStatus.ToBeDisposed),
+            ReleasedToProduction: StatusCount(SampleStatus.ReleasedToProduction));
 
         // Status distribution (all statuses present among active samples)
         var statusDistribution = active
