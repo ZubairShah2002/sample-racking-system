@@ -245,6 +245,7 @@ export interface Dashboard {
   monthlyMovement: ChartPoint[]
   overdueAlerts: OverdueAlert[]
   recentlyReceived: SampleSummary[]
+  availableYears: number[]
 }
 
 export interface Notification {

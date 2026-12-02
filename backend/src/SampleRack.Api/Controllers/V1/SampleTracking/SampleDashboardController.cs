@@ -15,6 +15,6 @@ public sealed class SampleDashboardController : SampleTrackingControllerBase
     public SampleDashboardController(ISender sender) : base(sender) { }
 
     [HttpGet]
-    public async Task<IActionResult> Get(CancellationToken cancellationToken)
-        => Respond(await Sender.Send(new GetDashboardQuery(), cancellationToken));
+    public async Task<IActionResult> Get([FromQuery] int? year, [FromQuery] int? month, CancellationToken cancellationToken)
+        => Respond(await Sender.Send(new GetDashboardQuery(year, month), cancellationToken));
 }

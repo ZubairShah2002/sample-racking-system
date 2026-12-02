@@ -114,11 +114,14 @@ export function useAgingReport(category?: string) {
   })
 }
 
-export function useDashboard() {
+export function useDashboard(year?: number, month?: number) {
   return useQuery({
-    queryKey: stKeys.dashboard,
+    queryKey: [...stKeys.dashboard, year ?? 'all', month ?? 'all'],
     queryFn: async () => {
-      const res = await apiClient.get<Dashboard>('/sample-dashboard')
+      const params: Record<string, number> = {}
+      if (year) params.year = year
+      if (year && month) params.month = month
+      const res = await apiClient.get<Dashboard>('/sample-dashboard', { params })
       return res.data
     },
   })

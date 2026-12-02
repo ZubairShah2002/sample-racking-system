@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
 import { useDashboard, useRefreshAgingAlerts } from '@/features/sampleTracking/api'
 import { useSampleTrackingAccess } from '@/features/sampleTracking/useAccess'
 import { PageHeader, StatTile } from '@/features/sampleTracking/components/common'
+import { Select } from '@/components/ui/Select'
 import { BarList, ChartCard, Donut, MiniBars } from '@/features/sampleTracking/components/Charts'
 import { formatDate } from '@/features/sampleTracking/constants'
 import type { ChartPoint } from '@/features/sampleTracking/types'
@@ -20,9 +21,16 @@ function colored(points: ChartPoint[], colors: Record<string, string>, fallback 
   return points.map((p) => ({ ...p, color: colors[p.label] ?? fallback }))
 }
 
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
 export function SampleDashboardPage() {
   const navigate = useNavigate()
-  const { data, isLoading, error } = useDashboard()
+  const [year, setYear] = useState('')
+  const [month, setMonth] = useState('')
+  const { data, isLoading, error } = useDashboard(year ? Number(year) : undefined, month ? Number(month) : undefined)
   const { canWrite } = useSampleTrackingAccess()
   const refresh = useRefreshAgingAlerts()
 
@@ -46,11 +54,42 @@ export function SampleDashboardPage() {
   const occupancyColors = { Occupied: '#486581', Available: '#9fb3c8' }
   const passFailColors = { Pass: '#2d6a4f', Fail: '#991b1b' }
 
+  const yearOptions = [
+    { value: '', label: 'All time' },
+    ...(data?.availableYears ?? []).map((y) => ({ value: String(y), label: String(y) })),
+  ]
+  const monthOptions = [
+    { value: '', label: 'All months' },
+    ...MONTH_NAMES.map((m, i) => ({ value: String(i + 1), label: m })),
+  ]
+  const periodLabel = year ? (month ? `${MONTH_NAMES[Number(month) - 1]} ${year}` : `Year ${year}`) : 'All time'
+
   return (
     <div className={styles.page}>
       <PageHeader
         title="Sample Tracking Dashboard"
-        subtitle="Live overview of QC sample storage, testing and aging"
+        subtitle={`QC sample storage, testing and aging — showing: ${periodLabel}`}
+        actions={
+          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+            <Select
+              aria-label="Filter by year"
+              options={yearOptions}
+              value={year}
+              onChange={(e) => {
+                setYear(e.target.value)
+                if (!e.target.value) setMonth('')
+              }}
+            />
+            <Select
+              aria-label="Filter by month"
+              options={monthOptions}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              disabled={!year}
+              title={!year ? 'Choose a year first' : undefined}
+            />
+          </div>
+        }
       />
 
       <div className={styles.kpiGrid}>

@@ -43,4 +43,5 @@ public sealed record DashboardDto(
     IReadOnlyList<ChartPointDto> SamplesByDepartment,
     IReadOnlyList<ChartPointDto> MonthlyMovement,
     IReadOnlyList<OverdueAlertDto> OverdueAlerts,
-    IReadOnlyList<SampleSummaryDto> RecentlyReceived);
+    IReadOnlyList<SampleSummaryDto> RecentlyReceived,
+    IReadOnlyList<int> AvailableYears);

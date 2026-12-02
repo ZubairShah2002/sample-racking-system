@@ -11,8 +11,9 @@ using SampleRack.SharedKernel.Results;
 
 namespace SampleRack.Application.SampleTracking.Queries.GetDashboard;
 
-/// <summary>Database-driven KPIs, charts and overdue alerts for the management dashboard.</summary>
-public sealed record GetDashboardQuery : IQuery<DashboardDto>;
+/// <summary>Database-driven KPIs, charts and overdue alerts for the management dashboard.
+/// Optional Year/Month filter the sample cohort by received date (Month requires Year).</summary>
+public sealed record GetDashboardQuery(int? Year = null, int? Month = null) : IQuery<DashboardDto>;
 
 internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, DashboardDto>
 {
@@ -37,7 +38,15 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
         var today = SampleTrackingTime.Today(settings, _clock);
         var thresholds = SampleTrackingTime.Thresholds(settings);
 
-        var all = await _samples.ListAllForAggregationAsync(includeDisposed: true, cancellationToken);
+        var allSamples = await _samples.ListAllForAggregationAsync(includeDisposed: true, cancellationToken);
+        // Years that actually have samples, newest first — drives the filter dropdown.
+        var availableYears = allSamples.Select(s => s.ReceivedDate.Year).Distinct().OrderByDescending(y => y).ToList();
+
+        // Period filter (by received date): a year, or a specific month within a year.
+        var all = request.Year is int filterYear
+            ? (IReadOnlyList<Sample>)allSamples.Where(s => s.ReceivedDate.Year == filterYear
+                && (request.Month is not int filterMonth || s.ReceivedDate.Month == filterMonth)).ToList()
+            : allSamples;
         var locations = await _locations.ListOrderedAsync(includeInactive: true, cancellationToken);
         var codeById = locations.ToDictionary(l => l.Id, l => l.Code);
 
@@ -96,8 +105,9 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
             new("Available", available),
         };
 
+        // Trend charts always show the full 12-month context, independent of the filter.
         var monthlyReceiving = BuildMonthlySeries(today, 12, month =>
-            all.Count(s => s.ReceivedDate.Year == month.Year && s.ReceivedDate.Month == month.Month));
+            allSamples.Count(s => s.ReceivedDate.Year == month.Year && s.ReceivedDate.Month == month.Month));
 
         var testingPassFail = new List<ChartPointDto>
         {
@@ -162,7 +172,7 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
         return new DashboardDto(
             kpis, statusDistribution, agingDistribution, rackOccupancy, monthlyReceiving,
             testingPassFail, samplesBySupplier, samplesByCategory, samplesByDepartment,
-            monthlyMovement, overdueAlerts, recentlyReceived);
+            monthlyMovement, overdueAlerts, recentlyReceived, availableYears);
     }
 
     private static List<ChartPointDto> BuildMonthlySeries(DateOnly today, int months, Func<DateOnly, int> counter)
