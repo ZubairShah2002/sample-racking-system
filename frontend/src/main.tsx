@@ -6,6 +6,7 @@ import { queryClient } from '@/lib/query-client'
 import { ToastContainer } from '@/components/feedback/Toast'
 import App from './App'
 
+import '@/styles/fonts.css'
 import '@/styles/reset.css'
 import '@/styles/tokens.css'
 import '@/styles/utilities.css'
