@@ -42,8 +42,11 @@ internal sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery
         var codeById = locations.ToDictionary(l => l.Id, l => l.Code);
 
         var disposedStatus = SampleStatus.Disposed.ToString();
+        var inProductionStatus = SampleStatus.InProduction.ToString();
         var active = all.Where(s => s.Status != disposedStatus).ToList();
-        var stored = active.Where(s => s.RackLocationId.HasValue).ToList();
+        // "Stored" = physically in the rack. Samples released to production have
+        // left the rack, so they don't count toward occupancy (like disposed).
+        var stored = active.Where(s => s.RackLocationId.HasValue && s.Status != inProductionStatus).ToList();
 
         int StatusCount(SampleStatus st) => active.Count(s => s.Status == st.ToString());
 

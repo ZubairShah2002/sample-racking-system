@@ -157,6 +157,7 @@ function StageModal({ target, onClose }: { target: StageTarget; onClose: () => v
     { label: 'Under Testing', run: setStatus('TestingInProgress') },
     { label: 'Done Testing — Pass', run: setStatus('TestedPass') },
     { label: 'Done Testing — Fail', run: setStatus('TestedFail') },
+    { label: 'Out to Production (mattress sample)', run: setStatus('InProduction') },
     { label: 'Request Disposal', run: requestDisposal, danger: true },
   ]
 

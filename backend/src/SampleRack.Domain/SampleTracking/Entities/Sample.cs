@@ -100,8 +100,11 @@ public sealed class Sample : AggregateRoot<Guid>, IAuditableEntity
     public string? ModifiedBy { get; set; }
     public DateTime? ModifiedAt { get; set; }
 
-    /// <summary>True while the sample physically occupies a rack location.</summary>
-    public bool IsStored => RackLocationId.HasValue && Status != SampleStatus.Disposed.ToString();
+    /// <summary>True while the sample physically occupies a rack location.
+    /// A sample released to production has left the rack, so it no longer occupies it.</summary>
+    public bool IsStored => RackLocationId.HasValue
+        && Status != SampleStatus.Disposed.ToString()
+        && Status != SampleStatus.InProduction.ToString();
 
     public bool IsDisposed => Status == SampleStatus.Disposed.ToString();
 

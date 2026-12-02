@@ -9,6 +9,9 @@ namespace SampleRack.Infrastructure.SampleTracking.Repositories;
 public sealed class SampleRepository : RepositoryBase<Sample>, ISampleRepository
 {
     private static readonly string DisposedStatus = SampleStatus.Disposed.ToString();
+    // A sample released to production has physically left the rack, so it no
+    // longer occupies a location (same effect on occupancy as being disposed).
+    private static readonly string InProductionStatus = SampleStatus.InProduction.ToString();
 
     public SampleRepository(SampleRackDbContext context) : base(context) { }
 
@@ -58,20 +61,20 @@ public sealed class SampleRepository : RepositoryBase<Sample>, ISampleRepository
     public async Task<int> CountStoredInLocationAsync(Guid locationId, CancellationToken cancellationToken = default)
     {
         return await DbSet.CountAsync(
-            s => s.RackLocationId == locationId && s.Status != DisposedStatus, cancellationToken);
+            s => s.RackLocationId == locationId && s.Status != DisposedStatus && s.Status != InProductionStatus, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Sample>> ListStoredInLocationAsync(Guid locationId, CancellationToken cancellationToken = default)
     {
         return await DbSet
-            .Where(s => s.RackLocationId == locationId && s.Status != DisposedStatus)
+            .Where(s => s.RackLocationId == locationId && s.Status != DisposedStatus && s.Status != InProductionStatus)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<Sample>> ListStoredAsync(CancellationToken cancellationToken = default)
     {
         return await DbSet
-            .Where(s => s.RackLocationId != null && s.Status != DisposedStatus)
+            .Where(s => s.RackLocationId != null && s.Status != DisposedStatus && s.Status != InProductionStatus)
             .ToListAsync(cancellationToken);
     }
 
