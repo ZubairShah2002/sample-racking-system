@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Bell,
   Boxes,
@@ -80,23 +80,10 @@ export function AppShell() {
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const { isAdmin, canWrite } = useSampleTrackingAccess()
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
 
-  // Which category the current page belongs to — that one starts expanded.
-  const activeSection = useMemo(() => {
-    for (const g of NAV) {
-      if (g.items.some((it) => pathname === it.to || pathname.startsWith(it.to + '/'))) return g.section
-    }
-    return NAV[0].section
-  }, [pathname])
-
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => ({ [activeSection]: true }))
+  // Every category collapses the same way; all start closed for a tidy list.
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
   const toggleSection = (s: string) => setOpenSections((p) => ({ ...p, [s]: !p[s] }))
-
-  // Keep the active category open when navigating, without closing others.
-  useEffect(() => {
-    setOpenSections((p) => (p[activeSection] ? p : { ...p, [activeSection]: true }))
-  }, [activeSection])
 
   function visible(item: NavItem) {
     if (item.admin) return isAdmin
