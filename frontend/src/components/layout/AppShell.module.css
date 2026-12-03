@@ -60,12 +60,48 @@
 }
 
 .navSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 2 * var(--space-1));
+  margin: 0 var(--space-1);
   font-size: 0.68rem;
+  font-family: inherit;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-neutral-500);
   padding: var(--space-2) var(--space-3);
-  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.navSection:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-neutral-300);
+}
+.chevron {
+  flex: none;
+  transform: rotate(-90deg);
+  transition: transform 0.2s ease;
+  opacity: 0.8;
+}
+.chevronOpen {
+  transform: rotate(0deg);
+}
+/* Smooth expand/collapse of a category's items. */
+.navItems {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+.navItemsOpen {
+  grid-template-rows: 1fr;
+}
+.navItemsInner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .navLink {

@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
   Boxes,
   Box,
   CalendarClock,
+  ChevronDown,
   ClipboardCheck,
   FileBarChart,
   FileSpreadsheet,
@@ -79,6 +80,23 @@ export function AppShell() {
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const { isAdmin, canWrite } = useSampleTrackingAccess()
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  // Which category the current page belongs to — that one starts expanded.
+  const activeSection = useMemo(() => {
+    for (const g of NAV) {
+      if (g.items.some((it) => pathname === it.to || pathname.startsWith(it.to + '/'))) return g.section
+    }
+    return NAV[0].section
+  }, [pathname])
+
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => ({ [activeSection]: true }))
+  const toggleSection = (s: string) => setOpenSections((p) => ({ ...p, [s]: !p[s] }))
+
+  // Keep the active category open when navigating, without closing others.
+  useEffect(() => {
+    setOpenSections((p) => (p[activeSection] ? p : { ...p, [activeSection]: true }))
+  }, [activeSection])
 
   function visible(item: NavItem) {
     if (item.admin) return isAdmin
@@ -115,20 +133,33 @@ export function AppShell() {
           {NAV.map((group) => {
             const items = group.items.filter(visible)
             if (items.length === 0) return null
+            const isOpen = !!openSections[group.section]
             return (
               <div key={group.section} className={styles.navGroup}>
-                <p className={styles.navSection}>{group.section}</p>
-                {items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className={({ isActive }) => cn(styles.navLink, isActive && styles.navLinkActive)}
-                  >
-                    <span className={styles.navIcon}>{item.icon}</span>
-                    {item.label}
-                  </NavLink>
-                ))}
+                <button
+                  type="button"
+                  className={styles.navSection}
+                  onClick={() => toggleSection(group.section)}
+                  aria-expanded={isOpen}
+                >
+                  <span>{group.section}</span>
+                  <ChevronDown size={14} className={cn(styles.chevron, isOpen && styles.chevronOpen)} />
+                </button>
+                <div className={cn(styles.navItems, isOpen && styles.navItemsOpen)}>
+                  <div className={styles.navItemsInner}>
+                    {items.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setOpen(false)}
+                        className={({ isActive }) => cn(styles.navLink, isActive && styles.navLinkActive)}
+                      >
+                        <span className={styles.navIcon}>{item.icon}</span>
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
               </div>
             )
           })}
