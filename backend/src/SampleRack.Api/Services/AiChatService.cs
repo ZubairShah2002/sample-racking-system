@@ -17,21 +17,21 @@ public interface IAiChatService
 }
 
 /// <summary>
-/// Assistant backed by Groq's OpenAI-compatible Chat Completions API.
-/// The API key is read server-side from configuration/env (GROQ_API_KEY) and is
-/// never exposed to the browser. When no key is configured the service degrades
-/// gracefully so the UI can show a friendly "not set up yet" message instead of
-/// erroring.
+/// Assistant backed by Google Gemini via its OpenAI-compatible Chat Completions
+/// endpoint. The API key is read server-side from configuration/env
+/// (GEMINI_API_KEY) and is never exposed to the browser. When no key is
+/// configured the service degrades gracefully so the UI can show a friendly
+/// "not set up yet" message instead of erroring.
 /// </summary>
-public sealed class GroqChatService : IAiChatService
+public sealed class GeminiChatService : IAiChatService
 {
-    private const string Endpoint = "https://api.groq.com/openai/v1/chat/completions";
-    // Groq retired the Llama 3.x "versatile/instant" models in Aug 2026; gpt-oss-120b
-    // is their recommended production replacement. Override anytime with GROQ_MODEL
-    // (see current list at console.groq.com/docs/models) — no code change/redeploy of code needed.
-    private const string DefaultModel = "openai/gpt-oss-120b";
+    private const string Endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+    // gemini-2.5-flash is free-tier, fast and still served on the Gemini API.
+    // Override anytime with GEMINI_MODEL (e.g. a newer 3.x flash) — see
+    // ai.google.dev/gemini-api/docs/models — no code change/redeploy of code needed.
+    private const string DefaultModel = "gemini-2.5-flash";
 
-    // Keep the context small to control cost/latency on the free tier.
+    // Keep the context small to stay well within the free-tier limits.
     private const int MaxHistory = 12;
     private const int MaxCharsPerMessage = 4000;
     private const int MaxOutputTokens = 700;
@@ -63,9 +63,9 @@ public sealed class GroqChatService : IAiChatService
 
     private readonly HttpClient _http;
     private readonly IConfiguration _config;
-    private readonly ILogger<GroqChatService> _logger;
+    private readonly ILogger<GeminiChatService> _logger;
 
-    public GroqChatService(HttpClient http, IConfiguration config, ILogger<GroqChatService> logger)
+    public GeminiChatService(HttpClient http, IConfiguration config, ILogger<GeminiChatService> logger)
     {
         _http = http;
         _config = config;
@@ -73,10 +73,10 @@ public sealed class GroqChatService : IAiChatService
     }
 
     private string? ApiKey =>
-        FirstNonEmpty(_config["GROQ_API_KEY"], _config["Groq:ApiKey"]);
+        FirstNonEmpty(_config["GEMINI_API_KEY"], _config["Gemini:ApiKey"]);
 
     private string Model =>
-        FirstNonEmpty(_config["GROQ_MODEL"], _config["Groq:Model"]) ?? DefaultModel;
+        FirstNonEmpty(_config["GEMINI_MODEL"], _config["Gemini:Model"]) ?? DefaultModel;
 
     public async Task<AiChatResult> ChatAsync(IReadOnlyList<AiChatMessage> messages, CancellationToken cancellationToken)
     {
@@ -84,8 +84,8 @@ public sealed class GroqChatService : IAiChatService
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             return new AiChatResult(
-                "The AI assistant isn't set up yet. An administrator needs to add a free Groq API key " +
-                "(GROQ_API_KEY) in the server settings. Once that's done I'll be ready to help!",
+                "The AI assistant isn't set up yet. An administrator needs to add a free Google Gemini API key " +
+                "(GEMINI_API_KEY) in the server settings. Once that's done I'll be ready to help!",
                 Configured: false);
         }
 
@@ -116,7 +116,7 @@ public sealed class GroqChatService : IAiChatService
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("Groq API returned {Status}: {Body}", (int)response.StatusCode, Truncate(body, 500));
+                _logger.LogWarning("Gemini API returned {Status}: {Body}", (int)response.StatusCode, Truncate(body, 500));
                 return new AiChatResult(
                     "Sorry, the AI service is temporarily unavailable. Please try again in a moment.",
                     Configured: true);
@@ -135,7 +135,7 @@ public sealed class GroqChatService : IAiChatService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Groq chat request failed.");
+            _logger.LogError(ex, "Gemini chat request failed.");
             return new AiChatResult(
                 "Sorry, I couldn't reach the AI service right now. Please try again shortly.",
                 Configured: true);

@@ -39,8 +39,8 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<DatabaseInitializer>();
 
-// AI assistant (Groq, OpenAI-compatible). Key read from GROQ_API_KEY env.
-builder.Services.AddHttpClient<IAiChatService, GroqChatService>(client =>
+// AI assistant (Google Gemini, OpenAI-compatible). Key read from GEMINI_API_KEY env.
+builder.Services.AddHttpClient<IAiChatService, GeminiChatService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(60);
 });

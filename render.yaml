@@ -57,13 +57,13 @@ services:
         value: "true"
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
-      - key: GROQ_API_KEY
+      - key: GEMINI_API_KEY
         sync: false                  # AI assistant (free): create a key at
-                                     # https://console.groq.com/keys and paste it
-                                     # here. Until set, the chatbox shows a
+                                     # https://aistudio.google.com/apikey and paste
+                                     # it here. Until set, the chatbox shows a
                                      # "not set up yet" message instead of erroring.
-      - key: GROQ_MODEL
-        value: openai/gpt-oss-120b   # optional override; see console.groq.com/docs/models
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash      # optional override; see ai.google.dev/gemini-api/docs/models
 
   # ---- Frontend (React, static site) ----
   - type: web
