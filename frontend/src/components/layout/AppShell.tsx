@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useSampleTrackingAccess } from '@/features/sampleTracking/useAccess'
+import { ChatWidget } from '@/components/ai/ChatWidget'
 import { cn } from '@/lib/cn'
 import styles from './AppShell.module.css'
 
@@ -177,6 +178,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <ChatWidget />
     </div>
   )
 }

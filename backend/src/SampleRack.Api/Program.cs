@@ -39,6 +39,12 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<DatabaseInitializer>();
 
+// AI assistant (Groq, OpenAI-compatible). Key read from GROQ_API_KEY env.
+builder.Services.AddHttpClient<IAiChatService, GroqChatService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
 builder.Services.AddHealthChecks()
     .AddNpgSql(
         builder.Configuration.GetConnectionString("DefaultConnection")!,
